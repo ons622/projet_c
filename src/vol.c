@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../include/vol.h"
+#include "../include/porte.h"
 
 static Vol *listeVols = NULL;   /* debut de la liste, visible seulement ici */
 
@@ -119,6 +120,7 @@ int vol_modifier(const char *numero, int depart, int arrivee, long prixBase) {
     if (v == NULL) return -1;
     if (!heuresValides(depart, arrivee)) return -2;
 
+    if (v->depart != depart) porte_liberer(v);
     detacher(v);
     v->depart = depart;
     v->arrivee = arrivee;
@@ -133,7 +135,8 @@ int vol_annuler(const char *numero) {
     if (v == NULL) return -1;
     if (v->statut == PARTI || v->statut == ARRIVE) return -2;
     v->statut = ANNULE;
-    /* Plus tard : appeler porte_liberer et cabine_liberer ici */
+    porte_liberer(v);
+    /* Plus tard : appeler cabine_liberer ici */
     return 0;
 }
 
