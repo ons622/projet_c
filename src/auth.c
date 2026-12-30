@@ -3,11 +3,9 @@
 #include <string.h>
 #include <time.h>
 #include "../include/auth.h"
-
 static Utilisateur utilisateurs[MAX_USERS];
 static int nbUtilisateurs = 0;
 static int indexUtilisateurCourant = -1;
-
 void auth_genererSel(char *sel, int taille) {
     const char alphabet[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     int len_alphabet = strlen(alphabet);
@@ -17,8 +15,7 @@ void auth_genererSel(char *sel, int taille) {
     }
     sel[taille - 1] = '\0';
 }
-
-
+///////////////////////////////////////////////////////////////////////////////////////////////
 unsigned long auth_hash(const char *sel, const char *mdp) {
     unsigned long hash = 5381;
     char combine[256];
@@ -30,6 +27,7 @@ unsigned long auth_hash(const char *sel, const char *mdp) {
     }
     return hash;
 }
+///////////////////////////////////////////////////////////////////////////////////////////////
 int auth_creerUtilisateur(const char *login, const char *mdp, Role role) {
     if (nbUtilisateurs >= MAX_USERS) {
         printf("[Erreur] Nombre maximum d'utilisateurs atteint !\n");
@@ -55,7 +53,7 @@ int auth_creerUtilisateur(const char *login, const char *mdp, Role role) {
     utilisateurs[nbUtilisateurs++] = u;
     return 0;
 }
-
+///////////////////////////////////////////////////////////////////////////////////////////////
 int auth_sauvegarder(const char *cheminFichier) {
     FILE *f = fopen(cheminFichier, "wb"); 
     if (f == NULL) {
@@ -69,7 +67,7 @@ int auth_sauvegarder(const char *cheminFichier) {
     fclose(f);
     return 0;
 }
-
+///////////////////////////////////////////////////////////////////////////////////////////////
 int auth_charger(const char *cheminFichier) {
     FILE *f = fopen(cheminFichier, "rb"); 
     if (f == NULL) {
@@ -85,7 +83,7 @@ int auth_charger(const char *cheminFichier) {
     fclose(f);
     return 0;
 }
-
+///////////////////////////////////////////////////////////////////////////////////////////////
 int auth_connexion(const char *login, const char *mdp) {
     for (int i = 0; i < nbUtilisateurs; i++) {
         if (strcmp(utilisateurs[i].login, login) == 0) {
@@ -110,7 +108,7 @@ int auth_connexion(const char *login, const char *mdp) {
     printf("[Erreur] Utilisateur '%s' introuvable !\n", login);
     return -1;
 }
-
+///////////////////////////////////////////////////////////////////////////////////////////////
 Utilisateur* auth_utilisateurCourant(void) {
     if (indexUtilisateurCourant >= 0 && indexUtilisateurCourant < nbUtilisateurs) {
         return &utilisateurs[indexUtilisateurCourant];

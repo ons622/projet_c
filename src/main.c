@@ -1,30 +1,25 @@
 #include <stdio.h>
-#include <stdlib.h>
-#include <time.h>
-#include "../include/auth.h"
+#include "../include/cabine.h"
 
 int main(void) {
-    srand(time(NULL)); // Initialiser l'aléatoire pour le sel !
+    // Creation d'une cabine avion moyen (25x6) -> ou petit (12x4) pour tester
+    Cabine *c = cabine_creer("TU712", AVION_PETIT);
 
-    printf("=== Test Module Auth ===\n");
-    // Creation d'un admin et d'un agent
-    auth_creerUtilisateur("admin", "SkyOps2026!", ROLE_ADMIN);
-    auth_creerUtilisateur("ons", "123456", ROLE_AGENT);
+    // Reservation des sieges
+    cabine_reserver(c, "1A", 1);  // Business
+    cabine_reserver(c, "1B", 2);  // Business
+    cabine_reserver(c, "5C", 3);  // Economie
+    
+    // Test erreurs (doivent etre refuses)
+    cabine_reserver(c, "5C", 4);  // deja occupe!
+    cabine_reserver(c, "99Z", 5); // inexistant!
 
-    // Sauvegarde binaire
-    auth_sauvegarder("data/users.dat");
-    printf("[OK] Utilisateurs sauvegardes dans data/users.dat\n\n");
+    // Affichage ASCII
+    cabine_afficher(c);
 
-    // Test mauvaise connexion
-    printf("--- Test mot de passe faux ---\n");
-    auth_connexion("ons", "wrongpass");
-
-    // Test bonne connexion
-    printf("\n--- Test mot de passe correct ---\n");
-    if (auth_connexion("ons", "123456") == 0) {
-        Utilisateur *u = auth_utilisateurCourant();
-        printf("[SUCCES] Bienvenue %s ! (Role ID: %d, Hash: %lu)\n", u->login, u->role, u->hash);
-    }
+    // Liberation memoire
+    cabine_liberer(c);
+    printf("[OK] Cabine liberee proprement.\n");
 
     return 0;
 }
