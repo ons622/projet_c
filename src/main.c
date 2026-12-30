@@ -1,23 +1,30 @@
 #include <stdio.h>
-#include "../include/passager.h"
+#include <stdlib.h>
+#include <time.h>
+#include "../include/auth.h"
 
 int main(void) {
-    Passager *liste = NULL;
+    srand(time(NULL)); // Initialiser l'aléatoire pour le sel !
 
-    printf("=== Test Creation Passagers ===\n");
-    Passager *p1 = passager_creer("B112233", "Ben Salah", "Ali", "TU712", 450000);
-    Passager *p2 = passager_creer("C445566", "Trabelsi", "Sarra", "TU712", 520000);
+    printf("=== Test Module Auth ===\n");
+    // Creation d'un admin et d'un agent
+    auth_creerUtilisateur("admin", "SkyOps2026!", ROLE_ADMIN);
+    auth_creerUtilisateur("ons", "123456", ROLE_AGENT);
 
-    passager_ajouter(&liste, p1);
-    passager_ajouter(&liste, p2);
+    // Sauvegarde binaire
+    auth_sauvegarder("data/users.dat");
+    printf("[OK] Utilisateurs sauvegardes dans data/users.dat\n\n");
 
-    passager_afficherParVol(liste, "TU712");
+    // Test mauvaise connexion
+    printf("--- Test mot de passe faux ---\n");
+    auth_connexion("ons", "wrongpass");
 
-    passager_sauvegarder(liste, "passagers_test.txt");
-    printf("\n[OK] Sauvegarde effectuee dans passagers_test.txt\n");
-
-    passager_liberer(&liste);
-    printf("[OK] Memoire liberee avec succes.\n");
+    // Test bonne connexion
+    printf("\n--- Test mot de passe correct ---\n");
+    if (auth_connexion("ons", "123456") == 0) {
+        Utilisateur *u = auth_utilisateurCourant();
+        printf("[SUCCES] Bienvenue %s ! (Role ID: %d, Hash: %lu)\n", u->login, u->role, u->hash);
+    }
 
     return 0;
 }
