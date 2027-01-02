@@ -1,25 +1,17 @@
 #include <stdio.h>
-#include "../include/cabine.h"
+#include "../include/prix.h"
 
 int main(void) {
-    // Creation d'une cabine avion moyen (25x6) -> ou petit (12x4) pour tester
-    Cabine *c = cabine_creer("TU712", AVION_PETIT);
+    printf("=== Test Module Prix Dynamique ===\n");
 
-    // Reservation des sieges
-    cabine_reserver(c, "1A", 1);  // Business
-    cabine_reserver(c, "1B", 2);  // Business
-    cabine_reserver(c, "5C", 3);  // Economie
-    
-    // Test erreurs (doivent etre refuses)
-    cabine_reserver(c, "5C", 4);  // deja occupe!
-    cabine_reserver(c, "99Z", 5); // inexistant!
+    /* Test 1 : Vol presque vide, reserve longtemps a l'avance */
+    prix_afficherDetail(400000, 30, 45);
 
-    // Affichage ASCII
-    cabine_afficher(c);
+    /* Test 2 : Cas du cahier des charges (85%, 5 jours avant) */
+    prix_afficherDetail(100000, 85, 5);
 
-    // Liberation memoire
-    cabine_liberer(c);
-    printf("[OK] Cabine liberee proprement.\n");
+    /* Test 3 : Remplissage moyen (60%, 15 jours avant) */
+    prix_afficherDetail(300000, 60, 15);
 
     return 0;
 }
